@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6th Grade Algebra Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* A subtle animation for button transitions */
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-500 to-purple-600 min-h-screen flex items-center justify-center p-4 font-sans text-gray-800">
+
+    <!-- Main Quiz Container -->
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-10 relative overflow-hidden">
+        
+        <!-- START SCREEN -->
+        <div id="start-screen" class="text-center">
+            <div class="w-20 h-20 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+            </div>
+            <h1 class="text-3xl font-extrabold text-gray-900 mb-4">Algebra Mastery</h1>
+            <p class="text-gray-600 mb-8 leading-relaxed">
+                Test your skills with 50 questions on solving for the variable. <br>
+                Covers addition, subtraction, multiplication, and division!
+            </p>
+            <button onclick="startQuiz()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-xl shadow-lg hover:shadow-xl transition duration-200 text-lg">
+                Start Quiz
+            </button>
+        </div>
+
+        <!-- QUIZ SCREEN -->
+        <div id="quiz-screen" class="hidden">
+            <!-- Header & Progress -->
+            <div class="flex justify-between items-center mb-4">
+                <span id="question-counter" class="text-sm font-bold text-gray-500 uppercase tracking-wider">Question 1 of 50</span>
+                <span id="score-counter" class="text-sm font-bold text-blue-600 bg-blue-50 py-1 px-3 rounded-full">Score: 0</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2 mb-8">
+                <div id="progress-bar" class="bg-blue-500 h-2 rounded-full transition-all duration-300" style="width: 2%;"></div>
+            </div>
+
+            <!-- Question area -->
+            <div class="text-center mb-8">
+                <p class="text-gray-500 mb-2">Solve for the variable:</p>
+                <h2 id="equation-display" class="text-5xl font-bold text-gray-800 tracking-widest font-serif py-4">
+                    x + 5 = 14
+                </h2>
+            </div>
+
+            <!-- Options Grid -->
+            <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <!-- Buttons are injected here via JS -->
+            </div>
+
+            <!-- Feedback Area -->
+            <div id="feedback-message" class="text-center font-bold text-lg h-8 opacity-0 transition-opacity duration-200">
+                Correct!
+            </div>
+        </div>
+
+        <!-- RESULTS SCREEN -->
+        <div id="result-screen" class="hidden text-center">
+            <div class="w-24 h-24 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <h2 class="text-4xl font-extrabold text-gray-900 mb-2">Quiz Complete!</h2>
+            <p class="text-gray-600 mb-6">Here is how you did:</p>
+            
+            <div class="bg-gray-50 rounded-2xl p-6 mb-8 border border-gray-100 shadow-inner">
+                <div class="text-6xl font-black text-blue-600 mb-2" id="final-score-text">45/50</div>
+                <div class="text-lg text-gray-500 font-medium" id="final-percentage">90% Accuracy</div>
+            </div>
+
+            <button onclick="location.reload()" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-4 px-8 rounded-xl shadow-lg transition duration-200 text-lg">
+                Play Again
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- DATA: 50 Questions carefully selected for 6th Grade Level ---
+        const rawQuestions = [
+            // Addition (12)
+            { eq: "x + 5 = 14", ans: 9 }, { eq: "y + 12 = 20", ans: 8 },
+            { eq: "7 + a = 15", ans: 8 }, { eq: "b + 18 = 30", ans: 12 },
+            { eq: "24 + m = 40", ans: 16 }, { eq: "n + 9 = 27", ans: 18 },
+            { eq: "15 + p = 35", ans: 20 }, { eq: "q + 6 = 21", ans: 15 },
+            { eq: "11 + r = 33", ans: 22 }, { eq: "s + 14 = 25", ans: 11 },
+            { eq: "8 + t = 17", ans: 9 }, { eq: "u + 20 = 45", ans: 25 },
+            
+            // Subtraction (13)
+            { eq: "x - 4 = 10", ans: 14 }, { eq: "y - 9 = 15", ans: 24 },
+            { eq: "m - 12 = 8", ans: 20 }, { eq: "n - 7 = 14", ans: 21 },
+            { eq: "p - 15 = 20", ans: 35 }, { eq: "a - 6 = 18", ans: 24 },
+            { eq: "b - 11 = 9", ans: 20 }, { eq: "c - 25 = 15", ans: 40 },
+            { eq: "k - 8 = 22", ans: 30 }, { eq: "w - 13 = 13", ans: 26 },
+            { eq: "z - 5 = 19", ans: 24 }, { eq: "h - 16 = 4", ans: 20 },
+            { eq: "d - 10 = 27", ans: 37 }, 
+            
+            // Multiplication (12)
+            { eq: "3x = 18", ans: 6 }, { eq: "5y = 35", ans: 7 }, 
+            { eq: "4a = 24", ans: 6 }, { eq: "7b = 42", ans: 6 }, 
+            { eq: "6m = 48", ans: 8 }, { eq: "8n = 72", ans: 9 }, 
+            { eq: "9p = 45", ans: 5 }, { eq: "2q = 26", ans: 13 }, 
+            { eq: "10r = 90", ans: 9 }, { eq: "12s = 60", ans: 5 }, 
+            { eq: "11t = 44", ans: 4 }, { eq: "15u = 30", ans: 2 }, 
+            
+            // Division (13)
+            { eq: "x ÷ 2 = 8", ans: 16 }, { eq: "y ÷ 4 = 5", ans: 20 }, 
+            { eq: "a ÷ 3 = 7", ans: 21 }, { eq: "b ÷ 5 = 6", ans: 30 }, 
+            { eq: "m ÷ 6 = 4", ans: 24 }, { eq: "n ÷ 7 = 3", ans: 21 }, 
+            { eq: "p ÷ 8 = 2", ans: 16 }, { eq: "q ÷ 10 = 4", ans: 40 }, 
+            { eq: "r ÷ 9 = 5", ans: 45 }, { eq: "s ÷ 12 = 3", ans: 36 }, 
+            { eq: "t ÷ 2 = 15", ans: 30 }, { eq: "u ÷ 5 = 9", ans: 45 }, 
+            { eq: "w ÷ 11 = 2", ans: 22 }
+        ];
+
+        // --- STATE VARIABLES ---
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswering = false; // Prevents double clicking
+
+        // --- HELPER FUNCTIONS ---
+        
+        // Randomize array in-place using Fisher-Yates
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Generate plausible distractor options for the multiple choice
+        function generateOptions(correctAnswer) {
+            const options = new Set();
+            options.add(correctAnswer);
+            
+            let attempts = 0;
+            // Try to generate unique options within a reasonable range (-8 to +8)
+            while (options.size < 4 && attempts < 100) {
+                attempts++;
+                let offset = Math.floor(Math.random() * 17) - 8; // -8 to +8
+                if (offset === 0) continue;
+                
+                let distractor = correctAnswer + offset;
+                
+                // Keep distractors positive for basic 6th grade math
+                if (distractor > 0) {
+                    options.add(distractor);
+                }
+            }
+
+            // Fallback just in case the loop didn't find enough
+            let fallback = correctAnswer + 1;
+            while(options.size < 4) {
+                 if(!options.has(fallback) && fallback > 0) options.add(fallback);
+                 fallback++;
+            }
+
+            // Convert to array and shuffle options
+            let optionsArray = Array.from(options);
+            shuffleArray(optionsArray);
+            return optionsArray;
+        }
+
+        // --- CORE LOGIC ---
+
+        function startQuiz() {
+            // Setup quiz data
+            shuffleArray(rawQuestions); // Mix up addition, subtraction, etc.
+            questions = rawQuestions.map(q => ({
+                eq: q.eq,
+                ans: q.ans,
+                options: generateOptions(q.ans)
+            }));
+
+            // UI Transitions
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            isAnswering = false;
+            const q = questions[currentQuestionIndex];
+            
+            // Update Headers & Progress
+            document.getElementById('question-counter').innerText = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+            document.getElementById('score-counter').innerText = `Score: ${score}`;
+            const progressPercent = ((currentQuestionIndex) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+            // Update Equation
+            document.getElementById('equation-display').innerText = q.eq;
+
+            // Update Options Grid
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = ''; // Clear old buttons
+
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full bg-gray-50 hover:bg-blue-50 text-gray-800 border-2 border-gray-200 hover:border-blue-300 font-bold py-4 px-6 rounded-xl text-xl transition duration-200';
+                btn.innerText = opt;
+                btn.onclick = () => selectOption(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            // Hide feedback
+            const feedback = document.getElementById('feedback-message');
+            feedback.style.opacity = '0';
+        }
+
+        function selectOption(selectedIndex, buttonElement) {
+            if (isAnswering) return;
+            isAnswering = true;
+
+            const q = questions[currentQuestionIndex];
+            const feedback = document.getElementById('feedback-message');
+            const allButtons = document.querySelectorAll('.option-btn');
+
+            if (q.options[selectedIndex] === q.ans) {
+                // Correct path
+                score++;
+                document.getElementById('score-counter').innerText = `Score: ${score}`;
+                
+                buttonElement.classList.remove('bg-gray-50', 'text-gray-800', 'border-gray-200');
+                buttonElement.classList.add('bg-green-500', 'text-white', 'border-green-500', 'shadow-md');
+                
+                feedback.innerText = "Correct! 🎉";
+                feedback.className = "text-center font-bold text-lg h-8 text-green-500 transition-opacity duration-200";
+            } else {
+                // Incorrect path
+                buttonElement.classList.remove('bg-gray-50', 'text-gray-800', 'border-gray-200');
+                buttonElement.classList.add('bg-red-500', 'text-white', 'border-red-500');
+                
+                feedback.innerText = `Oops! The correct answer was ${q.ans}.`;
+                feedback.className = "text-center font-bold text-lg h-8 text-red-500 transition-opacity duration-200";
+
+                // Highlight the correct answer to show them what it was
+                allButtons.forEach((btn, idx) => {
+                    if (q.options[idx] === q.ans) {
+                        btn.classList.remove('bg-gray-50', 'text-gray-800', 'border-gray-200');
+                        btn.classList.add('bg-green-100', 'text-green-800', 'border-green-400');
+                    }
+                });
+            }
+
+            feedback.style.opacity = '1';
+
+            // Wait a moment so the user sees the result before moving on
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    showQuestion();
+                } else {
+                    showResults();
+                }
+            }, 1200);
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            const percentage = Math.round((score / questions.length) * 100);
+            document.getElementById('final-score-text').innerText = `${score}/${questions.length}`;
+            document.getElementById('final-percentage').innerText = `${percentage}% Accuracy`;
+        }
+    </script>
+</body>
+</html>
